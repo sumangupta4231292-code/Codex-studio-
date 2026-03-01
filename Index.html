@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Codex Studio</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:black;
+color:white;
+}
+
+/* NAVBAR */
+nav{
+background:#111;
+padding:15px 20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:2px solid #7a00ff;
+position:relative;
+}
+
+.logo{
+color:#c84dff;
+font-size:22px;
+font-weight:bold;
+}
+
+.menu{
+font-size:24px;
+cursor:pointer;
+}
+
+.dropdown{
+display:none;
+position:absolute;
+right:20px;
+top:60px;
+background:#111;
+padding:15px;
+border-radius:10px;
+border:1px solid #7a00ff;
+}
+
+/* HERO */
+.hero{
+text-align:center;
+padding:80px 20px;
+}
+
+.hero h1{
+color:#c84dff;
+font-size:36px;
+}
+
+.btn{
+background:#7a00ff;
+color:white;
+padding:12px 25px;
+border:none;
+border-radius:25px;
+cursor:pointer;
+margin:10px;
+}
+
+.btn:hover{
+box-shadow:0 0 20px #7a00ff;
+}
+
+.section{
+display:none;
+padding:40px 20px;
+text-align:center;
+}
+
+input, textarea, select{
+width:80%;
+padding:10px;
+margin:8px;
+border-radius:10px;
+border:none;
+}
+
+.orderBox{
+background:#111;
+border:1px solid #7a00ff;
+padding:10px;
+margin:10px;
+border-radius:10px;
+}
+
+footer{
+text-align:center;
+padding:15px;
+border-top:1px solid #7a00ff;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<div class="logo">Codex Studio</div>
+<div class="menu" onclick="toggleMenu()">⋮</div>
+
+<div class="dropdown" id="dropdown">
+<p>Developer: Ved Raj</p>
+<p>Team Codex</p>
+<hr style="border-color:#7a00ff;">
+<button class="btn" onclick="openLogin()">Admin Login</button>
+</div>
+</nav>
+
+<section class="hero">
+<h1>Welcome to Codex Studio</h1>
+<p>Photo Editing | Video Editing | Website Development</p>
+<button class="btn" onclick="openOrder()">Place Order</button>
+</section>
+
+<!-- ORDER SECTION -->
+<section class="section" id="orderSection">
+<h2>Place Your Order</h2>
+
+<input type="text" id="name" placeholder="Your Name"><br>
+
+<select id="service">
+<option>Photo Editing</option>
+<option>Video Editing</option>
+<option>Website Development</option>
+</select><br>
+
+<textarea id="details" rows="4" placeholder="Explain your project"></textarea><br>
+
+<p id="captchaQuestion"></p>
+<input type="number" id="captchaAnswer" placeholder="Enter Answer"><br>
+
+<button class="btn" onclick="submitOrder()">Submit</button>
+</section>
+
+<!-- LOGIN -->
+<section class="section" id="loginSection">
+<h2>Admin Login</h2>
+<input type="password" id="adminPass" placeholder="Enter Password"><br>
+<button class="btn" onclick="checkLogin()">Login</button>
+<p id="loginMsg"></p>
+</section>
+
+<!-- ADMIN PANEL -->
+<section class="section" id="adminPanel">
+<h2>Admin Panel</h2>
+<button class="btn" onclick="logout()">Logout</button>
+<div id="orders"></div>
+</section>
+
+<footer>
+© 2026 Codex Studio | Phone: 8539930844
+</footer>
+
+<script>
+
+let num1, num2;
+let correctPassword="ved123";
+
+/* MENU */
+function toggleMenu(){
+let d=document.getElementById("dropdown");
+d.style.display=d.style.display==="block"?"none":"block";
+}
+
+/* ORDER OPEN */
+function openOrder(){
+hideAll();
+document.getElementById("orderSection").style.display="block";
+generateCaptcha();
+}
+
+/* LOGIN OPEN */
+function openLogin(){
+hideAll();
+document.getElementById("loginSection").style.display="block";
+}
+
+/* HIDE ALL SECTIONS */
+function hideAll(){
+document.getElementById("orderSection").style.display="none";
+document.getElementById("loginSection").style.display="none";
+document.getElementById("adminPanel").style.display="none";
+}
+
+/* CAPTCHA */
+function generateCaptcha(){
+num1=Math.floor(Math.random()*10);
+num2=Math.floor(Math.random()*10);
+document.getElementById("captchaQuestion").innerText=
+"Solve: "+num1+" + "+num2+" = ?";
+}
+
+/* SUBMIT */
+function submitOrder(){
+let name=document.getElementById("name").value;
+let service=document.getElementById("service").value;
+let details=document.getElementById("details").value;
+let answer=document.getElementById("captchaAnswer").value;
+
+if(name==""||details==""){
+alert("Fill all details");
+return;
+}
+
+if(parseInt(answer)!==(num1+num2)){
+alert("Human verification failed ❌");
+generateCaptcha();
+return;
+}
+
+let order={name,service,details};
+let orders=JSON.parse(localStorage.getItem("orders")||"[]");
+orders.push(order);
+localStorage.setItem("orders",JSON.stringify(orders));
+
+alert("Order Submitted Successfully 💥");
+hideAll();
+}
+
+/* LOGIN CHECK */
+function checkLogin(){
+let entered=document.getElementById("adminPass").value;
+if(entered===correctPassword){
+hideAll();
+document.getElementById("adminPanel").style.display="block";
+loadOrders();
+}else{
+document.getElementById("loginMsg").innerText="Wrong Password ❌";
+}
+}
+
+/* LOGOUT */
+function logout(){
+hideAll();
+}
+
+/* LOAD ORDERS */
+function loadOrders(){
+let orders=JSON.parse(localStorage.getItem("orders")||"[]");
+let output="";
+orders.forEach((o,i)=>{
+output+=`
+<div class="orderBox">
+<b>Name:</b> ${o.name}<br>
+<b>Service:</b> ${o.service}<br>
+<b>Details:</b> ${o.details}<br>
+<button class="btn" onclick="deleteOrder(${i})">Delete</button>
+</div>
+`;
+});
+document.getElementById("orders").innerHTML=output;
+}
+
+/* DELETE */
+function deleteOrder(i){
+let orders=JSON.parse(localStorage.getItem("orders"));
+orders.splice(i,1);
+localStorage.setItem("orders",JSON.stringify(orders));
+loadOrders();
+}
+
+</script>
+
+</body>
+</html>
